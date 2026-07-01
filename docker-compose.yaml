@@ -1,0 +1,548 @@
+version: '3.8'
+
+services:
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.4         
+    container_name: zookeeper
+    hostname: zookeeper
+    restart: unless-stopped
+    networks:
+      - autolake
+    ports:
+      - "2181:2181"
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+      ZOOKEEPER_SYNC_LIMIT: 2
+    volumes:
+      - zookeeper_data:/var/lib/zookeeper/data
+      - zookeeper_log:/var/lib/zookeeper/log
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    
+
+  kafka:
+    image: confluentinc/cp-kafka:7.5.4              
+    container_name: kafka
+    hostname: kafka
+    restart: unless-stopped
+    networks:
+      - autolake
+    ports:
+      - "9092:9092"                                 
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_LISTENERS: INTERNAL://0.0.0.0:29092,EXTERNAL://0.0.0.0:9092
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:29092,EXTERNAL://localhost:9092
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"       
+      KAFKA_LOG_RETENTION_HOURS: 168                
+      KAFKA_LOG_SEGMENT_BYTES: 1073741824
+      KAFKA_MESSAGE_MAX_BYTES: 2097152                
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+    depends_on:
+      - zookeeper
+    deploy:
+      resources:
+        limits:
+          memory: 768M
+
+
+  schema-registry:
+    image: confluentinc/cp-schema-registry:7.5.4    
+    container_name: schema-registry
+    hostname: schema-registry
+    restart: unless-stopped
+    networks:
+      - autolake                                     
+    ports:
+      - "8081:8081"                                  
+    environment:
+      SCHEMA_REGISTRY_HOST_NAME: schema-registry
+      SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS: kafka:29092  
+      SCHEMA_REGISTRY_LISTENERS: http://0.0.0.0:8081
+      SCHEMA_REGISTRY_KAFKASTORE_TOPIC_REPLICATION_FACTOR: 1
+      SCHEMA_REGISTRY_COMPATIBILITY_LEVEL: BACKWARD   # BACKWARD compat — consumer cũ đọc được schema mới
+    depends_on:
+      kafka:
+        condition: service_started  
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8081/subjects || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  kafka-init:
+    image: confluentinc/cp-kafka:7.5.4
+    container_name: kafka-init
+    networks:
+      - autolake
+    depends_on:
+      kafka:
+        condition: service_started  
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        echo "[*] Đang tạo Kafka topics..."
+        kafka-topics --create --if-not-exists \
+          --bootstrap-server kafka:29092 \
+          --topic raw_telecom_cdr \
+          --partitions 3 \
+          --replication-factor 1 \
+          --config retention.ms=604800000 \
+          --config cleanup.policy=delete
+
+        kafka-topics --create --if-not-exists \
+          --bootstrap-server kafka:29092 \
+          --topic raw_dcell_updates \
+          --partitions 1 \
+          --replication-factor 1
+
+        echo "[✓] Topics đã được tạo:"
+        kafka-topics --list --bootstrap-server kafka:29092
+
+  # LAYER 2: INGEST — NiFi 
+
+  nifi:
+    image: apache/nifi:2.9.0                        
+    container_name: nifi
+    hostname: nifi
+    restart: unless-stopped
+    networks:
+      - autolake
+    ports:
+      - "8443:8443"
+    environment:
+      SINGLE_USER_CREDENTIALS_USERNAME: ${NIFI_USERNAME:-admin}
+      SINGLE_USER_CREDENTIALS_PASSWORD: ${NIFI_PASSWORD:-admin_secret_password_123}
+      NIFI_WEB_HTTPS_PORT: 8443
+      NIFI_SENSITIVE_PROPS_KEY: ${NIFI_SENSITIVE_KEY:-nifi_sensitive_key_32chars!!}
+      NIFI_JVM_HEAP_INIT: 512m
+      NIFI_JVM_HEAP_MAX: 1536m
+    volumes:
+      - ./local_ftp_server:/opt/nifi/nifi-current/ftp_data:ro
+      - ./d_cell.csv:/opt/nifi/nifi-current/dcell_data/d_cell.csv:ro
+      - ./nifi_conf:/opt/nifi/nifi-current/conf
+      - ./nifi_logs:/opt/nifi/nifi-current/logs
+      - ./drivers:/opt/nifi/nifi-current/drivers
+    depends_on:
+      kafka:
+        condition: service_started  
+      schema-registry:  
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+    healthcheck:
+      test: ["CMD-SHELL", "curl -kf https://localhost:8443/nifi/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 120s                              
+
+  # ═══════════════════════════════════════════════════════════
+  # LAYER 3: STORAGE — MinIO (Lakehouse S3-compatible)
+  # ═══════════════════════════════════════════════════════════
+
+  minio:
+    image: minio/minio:RELEASE.2025-02-07T23-21-09Z
+    container_name: minio
+    hostname: minio
+    restart: unless-stopped
+    networks:
+      - autolake
+    ports:
+      - "9000:9000"                                  # S3 API endpoint
+      - "9001:9001"                                  # Web Console
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data                             
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  minio-init:
+    image: minio/mc:latest
+    container_name: minio-init
+    networks:
+      - autolake
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        echo "[*] Đang cấu hình MinIO..."
+        mc alias set local http://minio:9000 ${MINIO_ROOT_USER:-minioadmin} ${MINIO_ROOT_PASSWORD:-minioadmin}
+
+        # Tạo bucket chính cho Lakehouse
+        mc mb --ignore-existing local/lakehouse
+
+        # Tạo cấu trúc thư mục theo phân tầng Bronze/Silver/Gold/Dim/Quarantine
+        mc mb --ignore-existing local/lakehouse/bronze/cdr
+        mc mb --ignore-existing local/lakehouse/silver/cdr
+        mc mb --ignore-existing local/lakehouse/gold/revenue-15m
+        mc mb --ignore-existing local/lakehouse/gold/revenue-daily
+        mc mb --ignore-existing local/lakehouse/dim/cell
+        mc mb --ignore-existing local/lakehouse/quarantine/cdr
+
+        # Tạo user read-write cho Spark
+        mc admin user add local ${SPARK_MINIO_USER:-spark_user} ${SPARK_MINIO_PASSWORD:-spark_password_123}
+        mc admin policy attach local readwrite --user ${SPARK_MINIO_USER:-spark_user}
+
+        # Tạo user read-only cho ClickHouse/Metabase
+        mc admin user add local ${CH_MINIO_USER:-clickhouse_user} ${CH_MINIO_PASSWORD:-ch_password_123}
+        mc admin policy attach local readonly --user ${CH_MINIO_USER:-clickhouse_user}
+
+        echo "[✓] MinIO đã sẵn sàng. Buckets:"
+        mc ls local/lakehouse
+
+  # ═══════════════════════════════════════════════════════════
+  # LAYER 4: METADATA — PostgreSQL + Hive Metastore
+  # ═══════════════════════════════════════════════════════════
+
+  postgres-db:
+    image: postgres:14-alpine
+    hostname: postgres-db
+    restart: unless-stopped
+    networks:
+      - autolake
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-admin}
+      POSTGRES_DB: telecom_billing
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./hive/init-hive-db.sh:/docker-entrypoint-initdb.d/01-init-hive-db.sh
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-admin} -d telecom_billing"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  hive-metastore:
+    build:
+      context: ./hive
+      dockerfile: Dockerfile
+    container_name: hive-metastore
+    hostname: hive-metastore
+    restart: unless-stopped
+    networks:
+      - autolake
+    ports:
+      - "9083:9083"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-admin}
+      SPARK_MINIO_USER: ${SPARK_MINIO_USER:-spark_user}
+      SPARK_MINIO_PASSWORD: ${SPARK_MINIO_PASSWORD:-spark_password_123}
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 768M
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z localhost 9083 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+  # LAYER 5: PROCESSING — Spark
+
+  spark-master:
+    image: public.ecr.aws/bitnami/spark:3.5                     
+    container_name: spark-master
+    hostname: spark-master
+    user: root
+    restart: unless-stopped
+    networks:
+      - autolake
+    ports:
+      - "7077:7077"                                  # Spark cluster port
+      - "8080:8080"                                  # Spark Master Web UI
+    environment:
+      - SPARK_MODE=master
+      - SPARK_RPC_AUTHENTICATION_ENABLED=no
+      - SPARK_RPC_ENCRYPTION_ENABLED=no
+      - SPARK_LOCAL_STORAGE_ENCRYPTION_ENABLED=no
+      - SPARK_SSL_ENABLED=no
+      # Cấu hình MinIO làm S3-compatible storage
+      - SPARK_EXTRA_CLASSPATH=/opt/spark_apps/jars/*
+      # MinIO credentials cho Spark (dùng spark_user read-write)
+      - AWS_ACCESS_KEY_ID=${SPARK_MINIO_USER:-spark_user}
+      - AWS_SECRET_ACCESS_KEY=${SPARK_MINIO_PASSWORD:-spark_password_123}
+    volumes:
+      - ./spark_apps:/opt/spark_apps
+      - ./config/spark/spark-defaults.conf:/opt/bitnami/spark/conf/spark-defaults.conf:ro
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  spark-worker:
+    image: public.ecr.aws/bitnami/spark:3.5
+    container_name: spark-worker
+    hostname: spark-worker
+    user: root
+    restart: unless-stopped
+    networks:
+      - autolake
+    ports:
+      - "8083:8081"                                  # Spark Worker Web UI
+    environment:
+      - SPARK_MODE=worker
+      - SPARK_MASTER_URL=spark://spark-master:7077
+      - SPARK_WORKER_CORES=2
+      - SPARK_WORKER_MEMORY=1G
+      - AWS_ACCESS_KEY_ID=${SPARK_MINIO_USER:-spark_user}
+      - AWS_SECRET_ACCESS_KEY=${SPARK_MINIO_PASSWORD:-spark_password_123}
+    volumes:
+      - ./spark_apps:/opt/spark_apps
+      - ./config/spark/spark-defaults.conf:/opt/bitnami/spark/conf/spark-defaults.conf:ro
+    depends_on:
+      spark-master:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 1.2G
+
+  # ═══════════════════════════════════════════════════════════
+  # LAYER 6: ORCHESTRATION — Airflow
+  # ═══════════════════════════════════════════════════════════
+
+  airflow-db:
+    image: postgres:14-alpine
+    container_name: airflow-db
+    hostname: airflow-db
+    restart: unless-stopped
+    networks:
+      - autolake
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: ${AIRFLOW_DB_PASSWORD:-airflow}
+      POSTGRES_DB: airflow
+    volumes:
+      - airflow_db_data:/var/lib/postgresql/data
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U airflow"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  airflow-init:
+    image: apache/airflow:2.9.3
+    container_name: airflow-init
+    networks:
+      - autolake
+    environment:
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${AIRFLOW_DB_PASSWORD:-airflow}@airflow-db/airflow
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      _AIRFLOW_DB_MIGRATE: "true"
+      _AIRFLOW_WWW_USER_CREATE: "true"
+      _AIRFLOW_WWW_USER_USERNAME: ${AIRFLOW_USER:-admin}
+      _AIRFLOW_WWW_USER_PASSWORD: ${AIRFLOW_PASSWORD:-admin}
+    depends_on:
+      airflow-db:
+        condition: service_healthy
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        airflow db migrate
+        airflow users create \
+          --username ${AIRFLOW_USER:-admin} \
+          --password ${AIRFLOW_PASSWORD:-admin} \
+          --firstname Admin --lastname User \
+          --role Admin --email admin@telecom.local || true
+        echo "[✓] Airflow init hoàn thành"
+
+  airflow-webserver:
+    image: apache/airflow:2.9.3
+    container_name: airflow-webserver
+    hostname: airflow-webserver
+    restart: unless-stopped
+    networks:
+      - autolake
+    ports:
+      - "8082:8080"                                  # Airflow Web UI (8080 đã dùng bởi Spark)
+    environment:
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${AIRFLOW_DB_PASSWORD:-airflow}@airflow-db/airflow
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW_FERNET_KEY:-46BKJoQYlPPOexq0OhDZnIlNepKFf87WFwLt0nfdstY=}
+      AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW_SECRET_KEY:-telecom_lakehouse_secret}
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags
+      - ./airflow/logs:/opt/airflow/logs
+      - ./airflow/plugins:/opt/airflow/plugins
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+    command: webserver
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  airflow-scheduler:
+    image: apache/airflow:2.9.3
+    container_name: airflow-scheduler
+    hostname: airflow-scheduler
+    restart: unless-stopped
+    networks:
+      - autolake
+    environment:
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${AIRFLOW_DB_PASSWORD:-airflow}@airflow-db/airflow
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW_FERNET_KEY:-46BKJoQYlPPOexq0OhDZnIlNepKFf87WFwLt0nfdstY=}
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags
+      - ./airflow/logs:/opt/airflow/logs
+      - ./airflow/plugins:/opt/airflow/plugins
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+    command: scheduler
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  # ═══════════════════════════════════════════════════════════
+  # LAYER 7: SERVING — ClickHouse
+  # ═══════════════════════════════════════════════════════════
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.3-alpine  
+    container_name: clickhouse
+    hostname: clickhouse
+    restart: unless-stopped
+    networks:
+      - autolake
+    ports:
+      - "8123:8123"                                  # HTTP interface (Metabase/Superset dùng cái này)
+      - "9009:9000"                                  # Native TCP interface
+    environment:
+      CLICKHOUSE_DB: telecom
+      CLICKHOUSE_USER: ${CH_USER:-default}
+      CLICKHOUSE_PASSWORD: ${CH_PASSWORD:-clickhouse}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+      - ./config/clickhouse/users.xml:/etc/clickhouse-server/users.d/users.xml:ro
+      - ./config/clickhouse/config.xml:/etc/clickhouse-server/config.d/config.xml:ro
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+    
+
+  # ═══════════════════════════════════════════════════════════
+  # LAYER 8: VISUALIZATION — Metabase
+  # ═══════════════════════════════════════════════════════════
+
+  metabase:
+    image: metabase/metabase:v0.50.14
+    container_name: metabase
+    hostname: metabase
+    restart: unless-stopped
+    networks:
+      - autolake
+    ports:
+      - "3000:3000"
+    environment:
+      MB_DB_TYPE: postgres
+      MB_DB_DBNAME: metabase
+      MB_DB_PORT: 5432
+      MB_DB_USER: ${POSTGRES_USER:-admin}
+      MB_DB_PASS: ${POSTGRES_PASSWORD:-admin}
+      MB_DB_HOST: postgres-db
+    volumes:
+      - metabase_data:/metabase-data
+    depends_on:
+      clickhouse:
+        condition: service_started
+      postgres-db:
+        condition: service_healthy
+      
+        
+    deploy:
+      resources:
+        limits:
+          memory: 768M
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:3000/api/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+
+networks:
+  autolake:
+    driver: bridge
+
+
+volumes:
+  zookeeper_data:
+  zookeeper_log:
+  kafka_data:
+  postgres_data:
+  airflow_db_data:
+  minio_data:
+  nifi_conf:
+  nifi_logs:
+  clickhouse_data:
+  metabase_data:
+  

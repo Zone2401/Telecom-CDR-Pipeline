@@ -1,0 +1,2 @@
+172.18.0.1 - admin [01/Jul/2026:00:00:38 +0000] "GET /nifi-api/flow/current-user HTTP/2.0" 200 414 "https://localhost:8443/nifi/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36"
+172.18.0.1 - admin [01/Jul/2026:00:00:38 +0000] "GET /nifi-api/flow/cluster/summary HTTP/2.0" 200 93 "https://localhost:8443/nifi/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36"

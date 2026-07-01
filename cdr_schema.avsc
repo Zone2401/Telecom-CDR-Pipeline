@@ -1,0 +1,15 @@
+{
+  "type": "record",
+  "name": "CDRRecord",
+  "namespace": "com.telecom.cdr",
+  "fields": [
+    {"name": "cdr_id", "type": "string"},
+    {"name": "calling_number", "type": "string"},
+    {"name": "called_number", "type": "string"},
+    {"name": "sta_datetime", "type": "string"},
+    {"name": "call_duration", "type": "long"},
+    {"name": "charge_type", "type": "string"},
+    {"name": "call_cost", "type": "double"},
+    {"name": "cell_id", "type": "string"}
+  ]
+}

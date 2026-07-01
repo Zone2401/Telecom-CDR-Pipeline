@@ -1,0 +1,2 @@
+2026-06-30 17:51:36,777 INFO [main] org.apache.nifi.bootstrap.Command Application Process [77] termination requested
+2026-06-30 18:03:45,162 INFO [main] org.apache.nifi.bootstrap.Command Application Process not running

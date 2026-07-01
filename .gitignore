@@ -1,0 +1,9 @@
+# Chặn các file dữ liệu giả lập trong thư mục FTP
+local_ftp_server/
+payload.json
+
+# Chặn file môi trường ảo Python và cache
+__pycache__/
+.venv/
+venv/
+*.pyc

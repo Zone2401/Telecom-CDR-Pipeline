@@ -1,0 +1,151 @@
+cell_id,province,district,status,updated_at
+CELL_0001,TP Hồ Chí Minh,Quận 7,Active,2026-07-01 06:46:25
+CELL_0002,Đà Nẵng,Thanh Khê,Active,2026-07-01 06:46:25
+CELL_0003,Đà Nẵng,Liên Chiểu,Active,2026-07-01 06:46:25
+CELL_0004,Hà Nội,Hai Bà Trưng,Active,2026-07-01 06:46:25
+CELL_0005,Hà Nội,Đống Đa,Active,2026-07-01 06:46:25
+CELL_0006,Đà Nẵng,Hải Châu,Active,2026-07-01 06:46:25
+CELL_0007,Hải Phòng,Lê Chân,Active,2026-07-01 06:46:25
+CELL_0008,Hà Nội,Đống Đa,Active,2026-07-01 06:46:25
+CELL_0009,Đà Nẵng,Thanh Khê,Active,2026-07-01 06:46:25
+CELL_0010,Đà Nẵng,Sơn Trà,Active,2026-07-01 06:46:25
+CELL_0011,Hải Phòng,Ngô Quyền,Active,2026-07-01 06:46:25
+CELL_0012,Đà Nẵng,Liên Chiểu,Active,2026-07-01 06:46:25
+CELL_0013,Đà Nẵng,Hải Châu,Active,2026-07-01 06:46:25
+CELL_0014,Hà Nội,Đống Đa,Active,2026-07-01 06:46:25
+CELL_0015,Hải Phòng,Ngô Quyền,Active,2026-07-01 06:46:25
+CELL_0016,TP Hồ Chí Minh,Quận 3,Active,2026-07-01 06:46:25
+CELL_0017,Đà Nẵng,Sơn Trà,Active,2026-07-01 06:46:25
+CELL_0018,Hà Nội,Hai Bà Trưng,Active,2026-07-01 06:46:25
+CELL_0019,TP Hồ Chí Minh,Quận 1,Active,2026-07-01 06:46:25
+CELL_0020,Hải Phòng,Lê Chân,Active,2026-07-01 06:46:25
+CELL_0021,Hải Phòng,Hồng Bàng,Active,2026-07-01 06:46:25
+CELL_0022,Đà Nẵng,Sơn Trà,Active,2026-07-01 06:46:25
+CELL_0023,Đà Nẵng,Hải Châu,Active,2026-07-01 06:46:25
+CELL_0024,TP Hồ Chí Minh,Quận 3,Active,2026-07-01 06:46:25
+CELL_0025,Đà Nẵng,Liên Chiểu,Active,2026-07-01 06:46:25
+CELL_0026,Hà Nội,Cầu Giấy,Active,2026-07-01 06:46:25
+CELL_0027,Hà Nội,Nam Từ Liêm,Active,2026-07-01 06:46:25
+CELL_0028,Hải Phòng,Lê Chân,Maintenance,2026-07-01 06:46:25
+CELL_0029,TP Hồ Chí Minh,Thủ Đức,Active,2026-07-01 06:46:25
+CELL_0030,Hải Phòng,Hồng Bàng,Active,2026-07-01 06:46:25
+CELL_0031,Hải Phòng,Hồng Bàng,Active,2026-07-01 06:46:25
+CELL_0032,Hải Phòng,Ngô Quyền,Inactive,2026-07-01 06:46:25
+CELL_0033,Hải Phòng,Hồng Bàng,Active,2026-07-01 06:46:25
+CELL_0034,TP Hồ Chí Minh,Thủ Đức,Active,2026-07-01 06:46:25
+CELL_0035,Hải Phòng,Ngô Quyền,Active,2026-07-01 06:46:25
+CELL_0036,Đà Nẵng,Hải Châu,Active,2026-07-01 06:46:25
+CELL_0037,Hải Phòng,Lê Chân,Active,2026-07-01 06:46:25
+CELL_0038,Hà Nội,Nam Từ Liêm,Active,2026-07-01 06:46:25
+CELL_0039,Hải Phòng,Ngô Quyền,Active,2026-07-01 06:46:25
+CELL_0040,Đà Nẵng,Liên Chiểu,Active,2026-07-01 06:46:25
+CELL_0041,Hải Phòng,Lê Chân,Active,2026-07-01 06:46:25
+CELL_0042,Đà Nẵng,Liên Chiểu,Active,2026-07-01 06:46:25
+CELL_0043,Hà Nội,Đống Đa,Active,2026-07-01 06:46:25
+CELL_0044,Hà Nội,Nam Từ Liêm,Active,2026-07-01 06:46:25
+CELL_0045,TP Hồ Chí Minh,Quận 7,Active,2026-07-01 06:46:25
+CELL_0046,Hà Nội,Nam Từ Liêm,Active,2026-07-01 06:46:25
+CELL_0047,Hà Nội,Nam Từ Liêm,Active,2026-07-01 06:46:25
+CELL_0048,Hà Nội,Nam Từ Liêm,Maintenance,2026-07-01 06:46:25
+CELL_0049,Hải Phòng,Lê Chân,Active,2026-07-01 06:46:25
+CELL_0050,Hà Nội,Nam Từ Liêm,Active,2026-07-01 06:46:25
+CELL_0051,Hà Nội,Nam Từ Liêm,Active,2026-07-01 06:46:25
+CELL_0052,TP Hồ Chí Minh,Quận 3,Active,2026-07-01 06:46:25
+CELL_0053,Hà Nội,Ba Đình,Active,2026-07-01 06:46:25
+CELL_0054,Hà Nội,Hai Bà Trưng,Active,2026-07-01 06:46:25
+CELL_0055,Hải Phòng,Ngô Quyền,Active,2026-07-01 06:46:25
+CELL_0056,Đà Nẵng,Thanh Khê,Active,2026-07-01 06:46:25
+CELL_0057,Hải Phòng,Lê Chân,Active,2026-07-01 06:46:25
+CELL_0058,TP Hồ Chí Minh,Bình Thạnh,Active,2026-07-01 06:46:25
+CELL_0059,Hải Phòng,Ngô Quyền,Active,2026-07-01 06:46:25
+CELL_0060,Hải Phòng,Ngô Quyền,Active,2026-07-01 06:46:25
+CELL_0061,Hà Nội,Hai Bà Trưng,Active,2026-07-01 06:46:25
+CELL_0062,Đà Nẵng,Thanh Khê,Active,2026-07-01 06:46:25
+CELL_0063,Hà Nội,Đống Đa,Active,2026-07-01 06:46:25
+CELL_0064,Hải Phòng,Lê Chân,Active,2026-07-01 06:46:25
+CELL_0065,Hải Phòng,Lê Chân,Active,2026-07-01 06:46:25
+CELL_0066,Hà Nội,Nam Từ Liêm,Active,2026-07-01 06:46:25
+CELL_0067,TP Hồ Chí Minh,Thủ Đức,Active,2026-07-01 06:46:25
+CELL_0068,Hải Phòng,Ngô Quyền,Active,2026-07-01 06:46:25
+CELL_0069,TP Hồ Chí Minh,Thủ Đức,Active,2026-07-01 06:46:25
+CELL_0070,Đà Nẵng,Thanh Khê,Active,2026-07-01 06:46:25
+CELL_0071,TP Hồ Chí Minh,Thủ Đức,Active,2026-07-01 06:46:25
+CELL_0072,Đà Nẵng,Hải Châu,Active,2026-07-01 06:46:25
+CELL_0073,Hải Phòng,Lê Chân,Active,2026-07-01 06:46:25
+CELL_0074,Đà Nẵng,Liên Chiểu,Active,2026-07-01 06:46:25
+CELL_0075,Hải Phòng,Ngô Quyền,Active,2026-07-01 06:46:25
+CELL_0076,Đà Nẵng,Sơn Trà,Active,2026-07-01 06:46:25
+CELL_0077,Hà Nội,Ba Đình,Active,2026-07-01 06:46:25
+CELL_0078,TP Hồ Chí Minh,Thủ Đức,Active,2026-07-01 06:46:25
+CELL_0079,Hải Phòng,Lê Chân,Active,2026-07-01 06:46:25
+CELL_0080,Đà Nẵng,Liên Chiểu,Active,2026-07-01 06:46:25
+CELL_0081,Hải Phòng,Ngô Quyền,Active,2026-07-01 06:46:25
+CELL_0082,Đà Nẵng,Sơn Trà,Active,2026-07-01 06:46:25
+CELL_0083,Hải Phòng,Hồng Bàng,Maintenance,2026-07-01 06:46:25
+CELL_0084,Hà Nội,Nam Từ Liêm,Active,2026-07-01 06:46:25
+CELL_0085,Hải Phòng,Ngô Quyền,Active,2026-07-01 06:46:25
+CELL_0086,Đà Nẵng,Thanh Khê,Active,2026-07-01 06:46:25
+CELL_0087,Hà Nội,Cầu Giấy,Active,2026-07-01 06:46:25
+CELL_0088,Đà Nẵng,Liên Chiểu,Active,2026-07-01 06:46:25
+CELL_0089,TP Hồ Chí Minh,Quận 3,Active,2026-07-01 06:46:25
+CELL_0090,Đà Nẵng,Liên Chiểu,Inactive,2026-07-01 06:46:25
+CELL_0091,Đà Nẵng,Liên Chiểu,Active,2026-07-01 06:46:25
+CELL_0092,Hà Nội,Cầu Giấy,Active,2026-07-01 06:46:25
+CELL_0093,Hải Phòng,Hồng Bàng,Active,2026-07-01 06:46:25
+CELL_0094,Đà Nẵng,Sơn Trà,Active,2026-07-01 06:46:25
+CELL_0095,Đà Nẵng,Sơn Trà,Active,2026-07-01 06:46:25
+CELL_0096,Hà Nội,Ba Đình,Active,2026-07-01 06:46:25
+CELL_0097,Đà Nẵng,Sơn Trà,Active,2026-07-01 06:46:25
+CELL_0098,Hải Phòng,Hồng Bàng,Active,2026-07-01 06:46:25
+CELL_0099,Hải Phòng,Lê Chân,Maintenance,2026-07-01 06:46:25
+CELL_0100,TP Hồ Chí Minh,Quận 3,Active,2026-07-01 06:46:25
+CELL_0101,Hải Phòng,Ngô Quyền,Active,2026-07-01 06:46:25
+CELL_0102,Hải Phòng,Hồng Bàng,Active,2026-07-01 06:46:25
+CELL_0103,Hà Nội,Cầu Giấy,Active,2026-07-01 06:46:25
+CELL_0104,Đà Nẵng,Liên Chiểu,Active,2026-07-01 06:46:25
+CELL_0105,Hải Phòng,Lê Chân,Active,2026-07-01 06:46:25
+CELL_0106,TP Hồ Chí Minh,Quận 1,Active,2026-07-01 06:46:25
+CELL_0107,Đà Nẵng,Hải Châu,Active,2026-07-01 06:46:25
+CELL_0108,Hà Nội,Nam Từ Liêm,Active,2026-07-01 06:46:25
+CELL_0109,Hà Nội,Đống Đa,Active,2026-07-01 06:46:25
+CELL_0110,TP Hồ Chí Minh,Quận 1,Active,2026-07-01 06:46:25
+CELL_0111,Hà Nội,Cầu Giấy,Active,2026-07-01 06:46:25
+CELL_0112,Hải Phòng,Ngô Quyền,Active,2026-07-01 06:46:25
+CELL_0113,Hải Phòng,Lê Chân,Active,2026-07-01 06:46:25
+CELL_0114,Hải Phòng,Lê Chân,Active,2026-07-01 06:46:25
+CELL_0115,TP Hồ Chí Minh,Quận 7,Active,2026-07-01 06:46:25
+CELL_0116,Hà Nội,Cầu Giấy,Active,2026-07-01 06:46:25
+CELL_0117,Đà Nẵng,Sơn Trà,Maintenance,2026-07-01 06:46:25
+CELL_0118,Đà Nẵng,Liên Chiểu,Active,2026-07-01 06:46:25
+CELL_0119,Đà Nẵng,Hải Châu,Active,2026-07-01 06:46:25
+CELL_0120,TP Hồ Chí Minh,Quận 3,Active,2026-07-01 06:46:25
+CELL_0121,Hải Phòng,Lê Chân,Active,2026-07-01 06:46:25
+CELL_0122,Hải Phòng,Hồng Bàng,Active,2026-07-01 06:46:25
+CELL_0123,Hải Phòng,Hồng Bàng,Active,2026-07-01 06:46:25
+CELL_0124,Đà Nẵng,Liên Chiểu,Active,2026-07-01 06:46:25
+CELL_0125,Hà Nội,Đống Đa,Inactive,2026-07-01 06:46:25
+CELL_0126,Đà Nẵng,Hải Châu,Active,2026-07-01 06:46:25
+CELL_0127,Hải Phòng,Hồng Bàng,Active,2026-07-01 06:46:25
+CELL_0128,TP Hồ Chí Minh,Quận 3,Active,2026-07-01 06:46:25
+CELL_0129,Đà Nẵng,Thanh Khê,Inactive,2026-07-01 06:46:25
+CELL_0130,Hà Nội,Ba Đình,Active,2026-07-01 06:46:25
+CELL_0131,Hà Nội,Ba Đình,Active,2026-07-01 06:46:25
+CELL_0132,Đà Nẵng,Sơn Trà,Active,2026-07-01 06:46:25
+CELL_0133,Hà Nội,Hai Bà Trưng,Active,2026-07-01 06:46:25
+CELL_0134,TP Hồ Chí Minh,Quận 1,Active,2026-07-01 06:46:25
+CELL_0135,Hà Nội,Nam Từ Liêm,Active,2026-07-01 06:46:25
+CELL_0136,TP Hồ Chí Minh,Quận 3,Active,2026-07-01 06:46:25
+CELL_0137,Hà Nội,Ba Đình,Active,2026-07-01 06:46:25
+CELL_0138,Đà Nẵng,Sơn Trà,Active,2026-07-01 06:46:25
+CELL_0139,Hải Phòng,Hồng Bàng,Active,2026-07-01 06:46:25
+CELL_0140,Hà Nội,Ba Đình,Active,2026-07-01 06:46:25
+CELL_0141,Hà Nội,Cầu Giấy,Active,2026-07-01 06:46:25
+CELL_0142,TP Hồ Chí Minh,Quận 3,Active,2026-07-01 06:46:25
+CELL_0143,Hà Nội,Ba Đình,Active,2026-07-01 06:46:25
+CELL_0144,Hải Phòng,Ngô Quyền,Active,2026-07-01 06:46:25
+CELL_0145,TP Hồ Chí Minh,Bình Thạnh,Active,2026-07-01 06:46:25
+CELL_0146,Đà Nẵng,Hải Châu,Inactive,2026-07-01 06:46:25
+CELL_0147,TP Hồ Chí Minh,Quận 1,Active,2026-07-01 06:46:25
+CELL_0148,Hà Nội,Cầu Giấy,Active,2026-07-01 06:46:25
+CELL_0149,TP Hồ Chí Minh,Quận 7,Active,2026-07-01 06:46:25
+CELL_0150,TP Hồ Chí Minh,Thủ Đức,Active,2026-07-01 06:46:25

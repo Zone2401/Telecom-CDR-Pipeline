@@ -95,4 +95,40 @@
     <value>false</value>
   </property>
 
+
+  <!-- ═══════════════════════════════════════
+       DELTA LAKE — Table format support
+       ═══════════════════════════════════════ -->
+
+  <!-- Cho phép Spark tạo external table trỏ tới Delta path trên MinIO -->
+  <property>
+    <name>hive.metastore.event.db.notification.api.auth</name>
+    <value>false</value>
+  </property>
+
+  <!-- Tắt strict managed table — Delta tables là external tables -->
+  <property>
+    <name>hive.strict.managed.tables</name>
+    <value>false</value>
+  </property>
+
+  <!-- Cho phép tạo external table với bất kỳ location nào (s3a://) -->
+  <property>
+    <name>hive.metastore.allow.new.db.in.existing.directory</name>
+    <value>true</value>
+  </property>
+
+  <!-- Delta dùng InputFormat/OutputFormat riêng, không phải Hive native -->
+  <!-- Cần tắt validation để Hive không reject SerDe của Delta -->
+  <property>
+    <name>hive.metastore.disallow.incompatible.col.type.changes</name>
+    <value>false</value>
+  </property>
+
+  <!-- Cho phép Spark tạo/drop table trong Hive catalog không cần quyền admin -->
+  <property>
+    <name>hive.security.authorization.enabled</name>
+    <value>false</value>
+  </property>
+
 </configuration>

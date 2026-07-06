@@ -11,17 +11,17 @@ RUN apt-get update && \
     rm -rf /var/lib/apt/lists/*
 
 # Download and extract Hadoop
-RUN wget https://downloads.apache.org/hadoop/common/hadoop-${HADOOP_VERSION}/hadoop-${HADOOP_VERSION}.tar.gz && \
-    tar -xzf hadoop-${HADOOP_VERSION}.tar.gz && \
-    mv hadoop-${HADOOP_VERSION} /opt/hadoop && \
-    rm hadoop-${HADOOP_VERSION}.tar.gz && \
+COPY hadoop-3.3.6.tar.gz /tmp/
+RUN tar -xzf /tmp/hadoop-3.3.6.tar.gz -C /opt/ && \
+    mv /opt/hadoop-3.3.6 /opt/hadoop && \
+    rm /tmp/hadoop-3.3.6.tar.gz && \
     rm -f /opt/hadoop/share/hadoop/common/lib/slf4j-reload4j-*.jar
 
-# Download and extract Hive
-RUN wget https://archive.apache.org/dist/hive/hive-${HIVE_VERSION}/apache-hive-${HIVE_VERSION}-bin.tar.gz && \
-    tar -xzf apache-hive-${HIVE_VERSION}-bin.tar.gz && \
-    mv apache-hive-${HIVE_VERSION}-bin /opt/hive && \
-    rm apache-hive-${HIVE_VERSION}-bin.tar.gz
+# 2. Copy và giải nén Hive từ máy host vào container
+COPY apache-hive-3.1.2-bin.tar.gz /tmp/
+RUN tar -xzf /tmp/apache-hive-3.1.2-bin.tar.gz -C /opt/ && \
+    mv /opt/apache-hive-3.1.2-bin /opt/hive && \
+    rm /tmp/apache-hive-3.1.2-bin.tar.gz
 
 # Download JARs cần thiết vào Hive lib
 RUN mkdir -p /opt/hive/lib && \
@@ -29,6 +29,12 @@ RUN mkdir -p /opt/hive/lib && \
     wget https://repo1.maven.org/maven2/com/amazonaws/aws-java-sdk-bundle/1.11.901/aws-java-sdk-bundle-1.11.901.jar -P /opt/hive/lib/ && \
     wget https://repo1.maven.org/maven2/org/postgresql/postgresql/${POSTGRES_CONNECTOR_VERSION}/postgresql-${POSTGRES_CONNECTOR_VERSION}.jar -P /opt/hive/lib/
 
+# Delta Lake connector cho Hive Metastore
+# Cho phép Hive hiểu Delta table format khi Spark đăng ký bảng vào catalog
+# delta-hive 3.x tương thích với Hive 3.1.x + Hadoop 3.3.x
+RUN wget https://repo1.maven.org/maven2/io/delta/delta-hive_2.12/3.3.0/delta-hive_2.12-3.3.0.jar \
+    -P /opt/hive/lib/
+    
 ENV HADOOP_HOME=/opt/hadoop
 ENV HIVE_HOME=/opt/hive
 ENV PATH=$PATH:${HADOOP_HOME}/bin:${HIVE_HOME}/bin

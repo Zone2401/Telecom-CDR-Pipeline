@@ -2,6 +2,21 @@
 local_ftp_server/
 payload.json
 
+# Dependency bundles and build/runtime artefacts
+*.jar
+*.log
+*.tar.gz
+
+# Generated data and pipeline state
+dcell_data/
+airflow/logs/
+nifi_logs/
+nifi_conf/archive/
+spark_apps/jars/
+
+# Notebook caches
+.ipynb_checkpoints/
+
 # Chặn file môi trường ảo Python và cache
 __pycache__/
 .venv/

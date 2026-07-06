@@ -13,46 +13,207 @@ fake = Faker('vi_VN')
 OUTPUT_DIR = "./local_ftp_server"
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
-# Danh sách Tỉnh/Huyện mẫu để sinh danh mục trạm (d_cell)
-PROVINCES_DISTRICTS = {
-    "Hà Nội": ["Cầu Giấy", "Đống Đa", "Ba Đình", "Hai Bà Trưng", "Nam Từ Liêm"],
-    "TP Hồ Chí Minh": ["Quận 1", "Quận 3", "Quận 7", "Bình Thạnh", "Thủ Đức"],
-    "Đà Nẵng": ["Hải Châu", "Thanh Khê", "Liên Chiểu", "Sơn Trà"],
-    "Hải Phòng": ["Hồng Bàng", "Lê Chân", "Ngô Quyền"]
+
+PROVINCES_WARDS = {
+    # ── MIỀN BẮC ──────────────────────────────────────────────
+    "Hà Nội": [
+        "Hoàn Kiếm", "Ba Đình", "Đống Đa", "Hai Bà Trưng",
+        "Cầu Giấy", "Thanh Xuân", "Hoàng Mai", "Long Biên",
+        "Nam Từ Liêm", "Bắc Từ Liêm", "Tây Hồ", "Hà Đông",
+        "Sóc Sơn", "Đông Anh", "Gia Lâm", "Thường Tín",
+        "Thanh Oai", "Chương Mỹ", "Mỹ Đức", "Ba Vì"
+    ],
+    # Tuyên Quang (hợp nhất Hà Giang + Tuyên Quang)
+    "Tuyên Quang": [
+        "Tuyên Quang", "Hà Giang", "Bắc Mê", "Đồng Văn",
+        "Mèo Vạc", "Yên Minh", "Chiêm Hóa", "Nà Hang", "Lâm Bình"
+    ],
+    # Lào Cai (hợp nhất Yên Bái + Lào Cai)
+    "Lào Cai": [
+        "Lào Cai", "Yên Bái", "Sa Pa", "Bắc Hà",
+        "Mù Cang Chải", "Nghĩa Lộ", "Văn Chấn", "Trấn Yên"
+    ],
+    # Thái Nguyên (hợp nhất Bắc Kạn + Thái Nguyên)
+    "Thái Nguyên": [
+        "Thái Nguyên", "Bắc Kạn", "Sông Công", "Phổ Yên",
+        "Bắc Sơn", "Chợ Đồn", "Na Rì", "Chợ Mới"
+    ],
+    # Phú Thọ (hợp nhất Vĩnh Phúc + Hòa Bình + Phú Thọ)
+    "Phú Thọ": [
+        "Việt Trì", "Vĩnh Yên", "Hòa Bình", "Phúc Yên",
+        "Lâm Thao", "Thanh Sơn", "Lương Sơn", "Kim Bôi",
+        "Tam Đảo", "Xuân Hòa"
+    ],
+    # Bắc Ninh (hợp nhất Bắc Giang + Bắc Ninh)
+    "Bắc Ninh": [
+        "Bắc Ninh", "Bắc Giang", "Từ Sơn", "Tiên Du",
+        "Lạng Giang", "Lục Nam", "Sơn Động", "Yên Thế"
+    ],
+    # Hưng Yên (hợp nhất Thái Bình + Hưng Yên)
+    "Hưng Yên": [
+        "Hưng Yên", "Thái Bình", "Mỹ Hào", "Khoái Châu",
+        "Quỳnh Phụ", "Đông Hưng", "Kiến Xương", "Vũ Thư"
+    ],
+    # Hải Phòng (hợp nhất Hải Dương + Hải Phòng)
+    "Hải Phòng": [
+        "Hồng Bàng", "Ngô Quyền", "Lê Chân", "Kiến An",
+        "Hải An", "Đồ Sơn", "Dương Kinh", "Hải Dương",
+        "Chí Linh", "Kinh Môn", "Nam Sách"
+    ],
+    # Ninh Bình (hợp nhất Hà Nam + Nam Định + Ninh Bình)
+    "Ninh Bình": [
+        "Ninh Bình", "Nam Định", "Phủ Lý", "Hoa Lư",
+        "Bình Lục", "Ý Yên", "Trực Ninh", "Xuân Trường"
+    ],
+    # Giữ nguyên - Miền Bắc
+    "Cao Bằng": [
+        "Cao Bằng", "Trùng Khánh", "Hạ Lang", "Bảo Lâm", "Nguyên Bình"
+    ],
+    "Lạng Sơn": [
+        "Lạng Sơn", "Đồng Đăng", "Lộc Bình", "Cao Lộc", "Bắc Sơn"
+    ],
+    "Quảng Ninh": [
+        "Hạ Long", "Cẩm Phả", "Uông Bí", "Móng Cái",
+        "Vân Đồn", "Tiên Yên", "Ba Chẽ", "Cô Tô"
+    ],
+    "Thanh Hóa": [
+        "Thanh Hóa", "Sầm Sơn", "Bỉm Sơn", "Ngọc Lặc",
+        "Như Xuân", "Quan Sơn", "Mường Lát", "Hậu Lộc"
+    ],
+    "Lai Châu": [
+        "Lai Châu", "Tam Đường", "Phong Thổ", "Sìn Hồ", "Mường Tè"
+    ],
+    "Điện Biên": [
+        "Điện Biên Phủ", "Mường Lay", "Tủa Chùa", "Điện Biên Đông", "Mường Nhé"
+    ],
+    "Sơn La": [
+        "Sơn La", "Mộc Châu", "Thuận Châu", "Phù Yên", "Quỳnh Nhai"
+    ],
+    # ── MIỀN TRUNG ────────────────────────────────────────────
+    "Nghệ An": [
+        "Vinh", "Cửa Lò", "Thái Hòa", "Con Cuông",
+        "Quỳ Hợp", "Nghĩa Đàn", "Quỳnh Lưu", "Diễn Châu"
+    ],
+    "Hà Tĩnh": [
+        "Hà Tĩnh", "Hồng Lĩnh", "Kỳ Anh", "Vũ Quang", "Hương Sơn"
+    ],
+    # Huế (giữ nguyên, đã là thành phố trực thuộc TW từ 2024)
+    "Huế": [
+        "Phú Xuân", "Tây Lộc", "Thuận Hóa", "Phú Hội",
+        "Phong Điền", "A Lưới", "Nam Đông", "Phú Vang"
+    ],
+    # Quảng Trị (hợp nhất Quảng Bình + Quảng Trị)
+    "Quảng Trị": [
+        "Đông Hà", "Quảng Trị", "Đồng Hới", "Ba Đồn",
+        "Vĩnh Linh", "Gio Linh", "Bố Trạch", "Lệ Thủy"
+    ],
+    # Đà Nẵng (hợp nhất Quảng Nam + Đà Nẵng)
+    "Đà Nẵng": [
+        "Hải Châu", "Thanh Khê", "Sơn Trà", "Ngũ Hành Sơn",
+        "Liên Chiểu", "Cẩm Lệ", "Tam Kỳ", "Hội An",
+        "Điện Bàn", "Núi Thành", "Duy Xuyên"
+    ],
+    # Quảng Ngãi (hợp nhất Kon Tum + Quảng Ngãi)
+    "Quảng Ngãi": [
+        "Quảng Ngãi", "Kon Tum", "Đức Phổ", "Mộ Đức",
+        "Đăk Tô", "Ngọc Hồi", "Sa Thầy"
+    ],
+    # Gia Lai (hợp nhất Bình Định + Gia Lai)
+    "Gia Lai": [
+        "Pleiku", "Quy Nhơn", "An Khê", "Ayun Pa",
+        "Tây Sơn", "Hoài Nhơn", "An Lão", "Ia Grai"
+    ],
+    # Đắk Lắk (hợp nhất Phú Yên + Đắk Lắk)
+    "Đắk Lắk": [
+        "Buôn Ma Thuột", "Tuy Hòa", "Buôn Hồ", "Sông Hinh",
+        "Đồng Xuân", "Ea H'leo", "Krông Búk", "Lắk"
+    ],
+    # Khánh Hòa (hợp nhất Ninh Thuận + Khánh Hòa)
+    "Khánh Hòa": [
+        "Nha Trang", "Cam Ranh", "Phan Rang-Tháp Chàm",
+        "Ninh Hải", "Thuận Bắc", "Diên Khánh", "Khánh Vĩnh"
+    ],
+    # Lâm Đồng (hợp nhất Đắk Nông + Bình Thuận + Lâm Đồng)
+    "Lâm Đồng": [
+        "Đà Lạt", "Phan Thiết", "Gia Nghĩa", "Bảo Lộc",
+        "La Gi", "Đức Trọng", "Đắk R'Lấp", "Hàm Thuận Nam"
+    ],
+    # ── MIỀN NAM ──────────────────────────────────────────────
+    # TP HCM (hợp nhất Bà Rịa-Vũng Tàu + Bình Dương + TP HCM)
+    "TP Hồ Chí Minh": [
+        "Quận 1", "Quận 3", "Quận 4", "Quận 5", "Quận 6",
+        "Quận 7", "Quận 8", "Quận 10", "Quận 11", "Quận 12",
+        "Bình Thạnh", "Gò Vấp", "Phú Nhuận", "Tân Bình",
+        "Tân Phú", "Bình Tân", "Thủ Đức", "Vũng Tàu",
+        "Bà Rịa", "Thủ Dầu Một", "Dĩ An", "Thuận An"
+    ],
+    # Đồng Nai (hợp nhất Bình Phước + Đồng Nai)
+    "Đồng Nai": [
+        "Biên Hòa", "Long Khánh", "Đồng Xoài", "Phước Long",
+        "Trảng Bom", "Nhơn Trạch", "Chơn Thành", "Bù Đốp"
+    ],
+    # Tây Ninh (hợp nhất Long An + Tây Ninh)
+    "Tây Ninh": [
+        "Tây Ninh", "Tân An", "Hòa Thành", "Trảng Bàng",
+        "Đức Huệ", "Mộc Hóa", "Tân Thạnh", "Kiến Tường"
+    ],
+    # Cần Thơ (hợp nhất Sóc Trăng + Hậu Giang + Cần Thơ)
+    "Cần Thơ": [
+        "Ninh Kiều", "Bình Thủy", "Cái Răng", "Ô Môn",
+        "Vị Thanh", "Sóc Trăng", "Ngã Bảy", "Long Mỹ"
+    ],
+    # Vĩnh Long (hợp nhất Bến Tre + Trà Vinh + Vĩnh Long)
+    "Vĩnh Long": [
+        "Vĩnh Long", "Bến Tre", "Trà Vinh", "Bình Minh",
+        "Châu Thành", "Mỏ Cày Nam", "Tiểu Cần", "Cầu Kè"
+    ],
+    # Đồng Tháp (hợp nhất Tiền Giang + Đồng Tháp)
+    "Đồng Tháp": [
+        "Cao Lãnh", "Sa Đéc", "Mỹ Tho", "Gò Công",
+        "Hồng Ngự", "Tháp Mười", "Lai Vung", "Cai Lậy"
+    ],
+    # An Giang (hợp nhất Kiên Giang + An Giang)
+    "An Giang": [
+        "Long Xuyên", "Châu Đốc", "Rạch Giá", "Hà Tiên",
+        "Phú Quốc", "Tân Châu", "Châu Phú", "Kiên Lương"
+    ],
+    # Cà Mau (hợp nhất Bạc Liêu + Cà Mau)
+    "Cà Mau": [
+        "Cà Mau", "Bạc Liêu", "Năm Căn", "Sông Đốc",
+        "Hòa Bình", "Đầm Dơi", "Giá Rai"
+    ],
 }
 
 def generate_cell_dimension(num_cells=200):
-    """
-    Sinh file danh mục trạm cố định (d_cell.csv).
-    Spark hoặc DB sẽ lookup dựa trên tập dữ liệu gốc này.
-    """
+    
     cell_file = "d_cell.csv"
     cells = []
     cell_ids = []
-    
-    print(f"[*] Đang khởi tạo danh mục {num_cells} trạm phát sóng phát sóng vào file {cell_file}...")
-    
+
+    print(f"[*] Đang khởi tạo danh mục {num_cells} trạm phát sóng vào file {cell_file}...")
+
     for i in range(1, num_cells + 1):
         cell_id = f"CELL_{i:04d}"
         cell_ids.append(cell_id)
-        province = random.choice(list(PROVINCES_DISTRICTS.keys()))
-        district = random.choice(PROVINCES_DISTRICTS[province])
+        province = random.choice(list(PROVINCES_WARDS.keys()))
+        ward = random.choice(PROVINCES_WARDS[province])
         status = random.choices(["Active", "Inactive", "Maintenance"], weights=[90, 5, 5])[0]
-        
+
         cells.append([
-            cell_id, 
-            province, 
-            district, 
-            status, 
+            cell_id,
+            province,
+            ward,
+            status,
             datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         ])
-        
+
     with open(cell_file, mode='w', newline='', encoding='utf-8') as f:
         writer = csv.writer(f)
-        writer.writerow(["cell_id", "province", "district", "status", "updated_at"])
+        # Đổi tên cột district -> ward_commune (xã/phường theo hành chính mới)
+        writer.writerow(["cell_id", "province", "ward_commune", "status", "updated_at"])
         writer.writerows(cells)
-        
-    print("[✓] Khởi tạo danh mục trạm thành công!")
+
+    print(f"[✓] Khởi tạo danh mục trạm thành công! ({len(PROVINCES_WARDS)} tỉnh/thành phủ sóng)")
     return cell_ids
 
 def generate_single_cdr(cell_ids):
@@ -65,16 +226,31 @@ def generate_single_cdr(cell_ids):
     called_number = fake.phone_number().replace(" ", "").replace("-", "")
     
     # -------------------------------------------------------------
-    # EDGE CASE 1: Xử lý dữ liệu đến trễ (Late-arriving data)
+    # EDGE CASE 1: Xu ly du lieu den tre (Late-arriving data)
     # -------------------------------------------------------------
+    # Phan bo 3 nhom tuong ung 3 luong xu ly trong Silver layer:
+    #
+    #   Nhom A (~87%) - On-time  : delay 0-60s       -> silver_cdr
+    #   Nhom B (~10%) - Late/SLA : delay 3-9 phut    -> silver_cdr_late
+    #   Nhom C ( ~3%) - Qua SLA  : delay 11-45 phut  -> quarantine_cdr (late_beyond_sla)
+    #
+    # Nguong phan loai phai khop voi silver_cdr.py:
+    #   WATERMARK_SECONDS  = 300   (5 phut)
+    #   LATE_SLA_SECONDS   = 600   (10 phut)
     now = datetime.now()
-    # Cấu hình tỷ lệ 7% tổng số bản ghi bị trễ từ 20 đến 45 phút so với Event Time thực tế
-    if random.random() < 0.07:
-        delay_minutes = random.randint(20, 45)
+    r = random.random()
+    if r < 0.87:
+        # Nhom A: On-time - delay 0-240 giay (duoi 5 phut)
+        sta_datetime = now - timedelta(seconds=random.randint(0, 240))
+    elif r < 0.97:
+        # Nhom B: Late nhung trong SLA - delay 6-9 phut
+        # bat dau tu 6 phut de chac chan vuot nguong watermark 5 phut
+        delay_minutes = random.randint(6, 9)
         sta_datetime = now - timedelta(minutes=delay_minutes)
     else:
-        # Dữ liệu bình thường (độ trễ nhỏ trong khoảng 0-60 giây)
-        sta_datetime = now - timedelta(seconds=random.randint(0, 60))
+        # Nhom C: Qua SLA (> 10 phut) -> se vao quarantine voi ly do late_beyond_sla
+        delay_minutes = random.randint(11, 45)
+        sta_datetime = now - timedelta(minutes=delay_minutes)
         
     # Cấu hình phân bổ loại cước
     charge_types = ["voice", "data", "sms", "sms_rf", "msc_rf"]
@@ -148,4 +324,4 @@ if __name__ == "__main__":
     
     # Bước 2: Bật tiến trình sinh file dữ liệu CDR liên tục cứ sau mỗi 2 phút (120 giây)
     # Để test nhanh ở local bạn có thể hạ xuống 10 hoặc 20 giây để file sinh ra liên tục
-    start_streaming_simulation(available_cell_ids, interval_seconds=20, records_per_file=3000)
+    start_streaming_simulation(available_cell_ids, interval_seconds=10, records_per_file=3000)

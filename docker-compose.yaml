@@ -76,7 +76,7 @@ services:
     deploy:
       resources:
         limits:
-          memory: 512M
+          memory: 384M
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:8081/subjects || exit 1"]
       interval: 15s
@@ -133,7 +133,7 @@ services:
       NIFI_JVM_HEAP_MAX: 1536m
     volumes:
       - ./local_ftp_server:/opt/nifi/nifi-current/ftp_data:ro
-      - ./d_cell.csv:/opt/nifi/nifi-current/dcell_data/d_cell.csv:ro
+      - ./dcell_data:/opt/nifi/nifi-current/dcell_data
       - ./nifi_conf:/opt/nifi/nifi-current/conf
       - ./nifi_logs:/opt/nifi/nifi-current/logs
       - ./drivers:/opt/nifi/nifi-current/drivers
@@ -145,7 +145,7 @@ services:
     deploy:
       resources:
         limits:
-          memory: 2G
+          memory: 1600M
     healthcheck:
       test: ["CMD-SHELL", "curl -kf https://localhost:8443/nifi/ || exit 1"]
       interval: 30s
@@ -242,7 +242,7 @@ services:
     deploy:
       resources:
         limits:
-          memory: 512M
+          memory: 384M
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-admin} -d telecom_billing"]
       interval: 10s
@@ -274,7 +274,7 @@ services:
     deploy:
       resources:
         limits:
-          memory: 768M
+          memory: 640M
     healthcheck:
       test: ["CMD-SHELL", "nc -z localhost 9083 || exit 1"]
       interval: 15s
@@ -292,26 +292,29 @@ services:
     networks:
       - autolake
     ports:
-      - "7077:7077"                                  # Spark cluster port
-      - "8080:8080"                                  # Spark Master Web UI
+      - "7077:7077"
+      - "8080:8080"
     environment:
       - SPARK_MODE=master
       - SPARK_RPC_AUTHENTICATION_ENABLED=no
       - SPARK_RPC_ENCRYPTION_ENABLED=no
       - SPARK_LOCAL_STORAGE_ENCRYPTION_ENABLED=no
       - SPARK_SSL_ENABLED=no
-      # Cấu hình MinIO làm S3-compatible storage
       - SPARK_EXTRA_CLASSPATH=/opt/spark_apps/jars/*
-      # MinIO credentials cho Spark (dùng spark_user read-write)
       - AWS_ACCESS_KEY_ID=${SPARK_MINIO_USER:-spark_user}
       - AWS_SECRET_ACCESS_KEY=${SPARK_MINIO_PASSWORD:-spark_password_123}
+      - SPARK_DAEMON_JAVA_OPTS=-Dspark.sql.extensions=io.delta.sql.DeltaSparkSessionExtension -Dspark.sql.catalog.spark_catalog=org.apache.spark.sql.delta.catalog.DeltaCatalog -Dspark.deploy.defaultCores=1
     volumes:
       - ./spark_apps:/opt/spark_apps
       - ./config/spark/spark-defaults.conf:/opt/bitnami/spark/conf/spark-defaults.conf:ro
     deploy:
       resources:
         limits:
-          memory: 1G
+          cpus: '0.5'        # Master chỉ làm scheduling, không cần nhiều CPU
+          memory: 512M       # Giảm từ 1G → 512M, master rất nhẹ
+        reservations:
+          cpus: '0.1'
+          memory: 256M
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:8080 || exit 1"]
       interval: 15s
@@ -328,14 +331,16 @@ services:
     networks:
       - autolake
     ports:
-      - "8083:8081"                                  # Spark Worker Web UI
+      - "8083:8081"
     environment:
       - SPARK_MODE=worker
       - SPARK_MASTER_URL=spark://spark-master:7077
-      - SPARK_WORKER_CORES=2
-      - SPARK_WORKER_MEMORY=1G
+      - SPARK_WORKER_CORES=3
+      - SPARK_WORKER_MEMORY=5G
       - AWS_ACCESS_KEY_ID=${SPARK_MINIO_USER:-spark_user}
       - AWS_SECRET_ACCESS_KEY=${SPARK_MINIO_PASSWORD:-spark_password_123}
+      - SPARK_EXTRA_CLASSPATH=/opt/spark_apps/jars/*
+      - SPARK_DAEMON_JAVA_OPTS=-Dspark.sql.extensions=io.delta.sql.DeltaSparkSessionExtension -Dspark.sql.catalog.spark_catalog=org.apache.spark.sql.delta.catalog.DeltaCatalog -Dspark.deploy.defaultCores=1
     volumes:
       - ./spark_apps:/opt/spark_apps
       - ./config/spark/spark-defaults.conf:/opt/bitnami/spark/conf/spark-defaults.conf:ro
@@ -345,8 +350,11 @@ services:
     deploy:
       resources:
         limits:
-          memory: 1.2G
-
+          cpus: '3.0'
+          memory: 5500M      
+        reservations:
+          cpus: '1.0'
+          memory: 2G
   # ═══════════════════════════════════════════════════════════
   # LAYER 6: ORCHESTRATION — Airflow
   # ═══════════════════════════════════════════════════════════
@@ -485,8 +493,8 @@ services:
     deploy:
       resources:
         limits:
-          memory: 1G
-    
+          memory: 768M
+
 
   # ═══════════════════════════════════════════════════════════
   # LAYER 8: VISUALIZATION — Metabase
@@ -520,7 +528,7 @@ services:
     deploy:
       resources:
         limits:
-          memory: 768M
+          memory: 640M
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:3000/api/health || exit 1"]
       interval: 30s
@@ -545,4 +553,3 @@ volumes:
   nifi_logs:
   clickhouse_data:
   metabase_data:
-  

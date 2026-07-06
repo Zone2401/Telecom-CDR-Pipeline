@@ -1,0 +1,12 @@
+{
+  "type": "record",
+  "name": "DCellRecord",
+  "namespace": "com.telecom.cdr",
+  "fields": [
+    {"name": "cell_id", "type": "string"},
+    {"name": "province", "type": "string"},
+    {"name": "ward_commune", "type": "string"},
+    {"name": "status", "type": "string"},
+    {"name": "updated_at", "type": "string"}
+  ]
+}

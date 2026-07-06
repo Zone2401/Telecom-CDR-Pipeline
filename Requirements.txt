@@ -1,0 +1,56 @@
+# ================================================================
+# requirements.txt — CDR Lakehouse Project
+# ================================================================
+# Cài đặt: pip install -r requirements.txt
+#
+# Lưu ý phân biệt môi trường:
+#   - [local]     : chạy trên máy host (mock generator, schema init)
+#   - [spark]     : chạy trong Spark container (các job PySpark)
+#   - [all]       : cần ở cả 2 môi trường
+# ================================================================
+
+
+# ── DATA GENERATION [local] ──────────────────────────────────────
+# Sinh số điện thoại, địa danh Việt Nam giả lập
+Faker==24.2.0
+
+
+# ── SPARK + DELTA LAKE [spark] ───────────────────────────────────
+# PySpark phải khớp chính xác version với Spark cluster (3.5.6)
+pyspark==3.5.6
+
+# Delta Lake Python API — dùng trong dim_cell.py (DeltaTable.merge)
+# Phải khớp version với delta-spark_2.12-3.3.0.jar trong spark_apps/jars/
+delta-spark==3.3.0
+
+
+# ── HTTP CLIENT [all] ────────────────────────────────────────────
+# Dùng trong bronze_cdr.py và dim_cell.py để gọi Schema Registry API
+# lấy Avro schema string: GET /subjects/{subject}/versions/latest
+requests==2.31.0
+
+
+# ── STANDARD LIBRARY (không cần cài, có sẵn trong Python) ───────
+# os, csv, time, uuid, random, datetime  → mock_data_generator.py
+# json, urllib.request, urllib.error     → register_schemas.py
+# pathlib                                → register_schemas.py
+
+
+# ── DEVELOPMENT & DEBUGGING [local, optional] ────────────────────
+# Jupyter notebook để test Spark job local trước khi submit lên cluster
+jupyter==1.0.0
+ipython==8.22.2
+
+# Kết nối MinIO từ local để kiểm tra data đã ghi đúng chưa
+boto3==1.34.34
+
+# Kết nối ClickHouse từ local để test query Gold layer
+clickhouse-driver==0.2.7
+
+# Confluent Kafka Python client — test consume Kafka topic từ local
+# (không cần trong Spark job vì Spark dùng JAR connector riêng)
+confluent-kafka==2.3.0
+
+# Avro serialization/deserialization — test decode message từ local
+fastavro==1.9.3
+
